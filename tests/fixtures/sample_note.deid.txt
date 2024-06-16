@@ -1,0 +1,38 @@
+PATIENT: Lorraine Price
+DOB: 12/08/1977
+MRN: MRN-2595870
+SSN: 569-42-6091
+DATE OF VISIT: 10/17/2023
+
+ATTENDING PHYSICIAN: Dr. Brandy Hayes, North Joseport, ND
+FACILITY: Memorial Hermann Hospital, 6411 Lake Karenland, FL, South Stephaniemouth, PA, Ryanshire, GU
+
+CHIEF COMPLAINT: Patient presents with chest pain and shortness of breath.
+
+HISTORY OF PRESENT ILLNESS:
+Mr. Paul Livingston is a [REDACTED-DATE] male who presented to the emergency department on 10/17/2023 at [REDACTED-DATE]. He reports substernal chest pain radiating to his left arm that began [REDACTED-DATE] prior to arrival. He denies any previous cardiac history. His wife, Rebecca Munoz, called 911 from their home at Port Kristopher, NM, South Stephaniemouth, PA, TX 23228.
+
+Phone contact: (870)970-9843x36928
+987-555-7677x3464
+Email: melanie39@example.net
+Insurance ID: HPL-8105460
+DL-676963ALS:
+BP: 145/92 mmHg
+HR: 98 bpm
+Temp: 98.6°F
+SpO2: 96% on room air
+
+ASSESSMENT AND PLAN:
+1. Acute coronary syndrome - will obtain serial troponins, 12-lead ECG
+2. Start aspirin 325mg, heparin drip per protocol
+3. Cardiology consult requested - Dr. Becky Carlson, North Joseport, ND
+4. Patient's emergency contact: Rebecca Munoz at (713) 555-0199
+
+IP Address of submitting workstation: 122.221.150.164
+Medical SN-DEV-4600-27363
+
+Follow-up scheduled for 02/05/2024 at the cardiology clinic.
+Patient portal: https://myhealth.memorialhermann.org/patient/jsmith
+
+RGLZ361399511074164-5603x06503
+Health Plan Beneficiary: HPL-7190898

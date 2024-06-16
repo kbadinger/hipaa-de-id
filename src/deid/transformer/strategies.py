@@ -42,13 +42,20 @@ class TransformStrategy:
             "LOCATION": self._fake_address,
             "DATE_TIME": self._shift_date,
             "PHONE_NUMBER": self._fake_phone,
+            "FAX_NUMBER": self._fake_phone,
             "EMAIL_ADDRESS": self._fake_email,
             "US_SSN": self._fake_ssn,
             "US_BANK_NUMBER": self._fake_account,
             "US_DRIVER_LICENSE": self._fake_license,
+            "DRIVERS_LICENSE": self._fake_license,
             "MEDICAL_LICENSE": self._fake_mrn,
+            "MEDICAL_RECORD_NUMBER": self._fake_mrn,
+            "HEALTH_PLAN_ID": lambda _: f"HPL-{random.randint(1000000, 9999999)}",
+            "ACCOUNT_NUMBER": self._fake_account,
+            "DEVICE_SERIAL": lambda _: f"SN-DEV-{random.randint(1000, 9999)}-{random.randint(10000, 99999)}",
             "IP_ADDRESS": self._fake_ip,
             "URL": lambda _: "[REDACTED-URL]",
+            "ZIP_CODE": lambda _: f"{random.randint(10000, 99999)}",
         }
         generator = generators.get(entity_type, lambda _: f"[REDACTED-{entity_type}]")
         return generator(original)

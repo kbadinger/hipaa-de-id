@@ -1,28 +1,36 @@
 """PHI detection engine wrapping Microsoft Presidio."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from presidio_analyzer import AnalyzerEngine, RecognizerResult
 
-# Map HIPAA Safe Harbor identifiers to Presidio entity types
-SAFE_HARBOR_ENTITIES = [
-    "PERSON",           # 1. Names
-    "LOCATION",         # 2. Geography < state
-    "DATE_TIME",        # 3. Dates
-    "PHONE_NUMBER",     # 4. Phone
-    "PHONE_NUMBER",     # 5. Fax (same detector)
-    "EMAIL_ADDRESS",    # 6. Email
-    "US_SSN",           # 7. SSN
-    "MEDICAL_LICENSE",  # 8. MRN (custom)
-    "US_BANK_NUMBER",   # 9. Health plan ID
-    "US_BANK_NUMBER",   # 10. Account numbers
-    "US_DRIVER_LICENSE", # 11. License/cert numbers
-    "IP_ADDRESS",       # 15. IP addresses
-    "URL",              # 14. URLs
-]
+from deid.detector.recognizers.healthcare import ALL_CUSTOM_RECOGNIZERS
 
-# Deduplicated list of entities to request from Presidio
-PRESIDIO_ENTITIES = list(set(SAFE_HARBOR_ENTITIES))
+# All entity types we want to detect (built-in + custom)
+PRESIDIO_ENTITIES = [
+    # Built-in Presidio entities
+    "PERSON",
+    "LOCATION",
+    "DATE_TIME",
+    "PHONE_NUMBER",
+    "EMAIL_ADDRESS",
+    "US_SSN",
+    "US_DRIVER_LICENSE",
+    "US_BANK_NUMBER",
+    "IP_ADDRESS",
+    "URL",
+    "MEDICAL_LICENSE",
+    # Custom healthcare entities
+    "MEDICAL_RECORD_NUMBER",
+    "HEALTH_PLAN_ID",
+    "DEVICE_SERIAL",
+    "DRIVERS_LICENSE",
+    "ACCOUNT_NUMBER",
+    "FAX_NUMBER",
+    "ZIP_CODE",
+]
 
 
 @dataclass
@@ -37,12 +45,16 @@ class PhiEntity:
 
 
 class PhiDetector:
-    """Detects PHI in text using Presidio."""
+    """Detects PHI in text using Presidio with custom healthcare recognizers."""
 
-    def __init__(self, language: str = "en", score_threshold: float = 0.7):
+    def __init__(self, language: str = "en", score_threshold: float = 0.35):
         self.language = language
         self.score_threshold = score_threshold
         self._analyzer = AnalyzerEngine()
+
+        # Register custom recognizers
+        for recognizer_cls in ALL_CUSTOM_RECOGNIZERS:
+            self._analyzer.registry.add_recognizer(recognizer_cls())
 
     def detect(self, text: str) -> list[PhiEntity]:
         """Detect all PHI entities in text."""
@@ -65,6 +77,6 @@ class PhiDetector:
                 )
             )
 
-        # Sort by position (start descending for safe replacement)
+        # Sort by position
         entities.sort(key=lambda e: e.start)
         return entities
