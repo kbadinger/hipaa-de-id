@@ -1,22 +1,24 @@
-PATIENT: Lorraine Price
-DOB: 12/08/1977
-MRN: MRN-2595870
-SSN: 569-42-6091
-DATE OF VISIT: 10/17/2023
+PATIENT: Douglas Brown
+DOB: 08/18/1977
+MRN: MRN-4778466
+SSN: 517-95-7273
+DATE OF VISIT: 06/27/2023
 
-ATTENDING PHYSICIAN: Dr. Brandy Hayes, North Joseport, ND
-FACILITY: Memorial Hermann Hospital, 6411 Lake Karenland, FL, South Stephaniemouth, PA, Ryanshire, GU
+ATTENDING PHYSICIAN: Dr. Samuel Wilson, Port Natashamouth, MP
+FACILITY: Memorial Hermann Hospital, 6411 Benderton, NE, North Melissa, NC, Ryanland, NM
 
 CHIEF COMPLAINT: Patient presents with chest pain and shortness of breath.
 
 HISTORY OF PRESENT ILLNESS:
-Mr. Paul Livingston is a [REDACTED-DATE] male who presented to the emergency department on 10/17/2023 at [REDACTED-DATE]. He reports substernal chest pain radiating to his left arm that began [REDACTED-DATE] prior to arrival. He denies any previous cardiac history. His wife, Rebecca Munoz, called 911 from their home at Port Kristopher, NM, South Stephaniemouth, PA, TX 23228.
+Mr. Melinda Rush is a [REDACTED-DATE] male who presented to the emergency department on 06/27/2023 at [REDACTED-DATE]. He reports substernal chest pain radiating to his left arm that began [REDACTED-DATE] prior to arrival. He denies any previous cardiac history. His wife, Aaron Dawson, called 911 from their home at Roblesborough, SD, North Melissa, NC, TX 13960.
 
-Phone contact: (870)970-9843x36928
-987-555-7677x3464
-Email: melanie39@example.net
-Insurance ID: HPL-8105460
-DL-676963ALS:
+Phone contact: +1-893-894-0472x003
+001-215-297-5106
+Email: johnsondanny@example.org
+Insurance ID: HPL-7963472
+Driver's License: DL-934034
+
+VITALS:
 BP: 145/92 mmHg
 HR: 98 bpm
 Temp: 98.6°F
@@ -25,14 +27,14 @@ SpO2: 96% on room air
 ASSESSMENT AND PLAN:
 1. Acute coronary syndrome - will obtain serial troponins, 12-lead ECG
 2. Start aspirin 325mg, heparin drip per protocol
-3. Cardiology consult requested - Dr. Becky Carlson, North Joseport, ND
-4. Patient's emergency contact: Rebecca Munoz at (713) 555-0199
+3. Cardiology consult requested - Dr. Gregory Weeks, Port Natashamouth, MP
+4. Patient's emergency contact: Aaron Dawson at 267.289.2525x66413
 
-IP Address of submitting workstation: 122.221.150.164
-Medical SN-DEV-4600-27363
+IP Address of submitting workstation: 167.239.156.8
+Medical Device Serial: SN-DEV-3556-77356
 
-Follow-up scheduled for 02/05/2024 at the cardiology clinic.
-Patient portal: https://myhealth.memorialhermann.org/patient/jsmith
+Follow-up scheduled for 07/11/2023 at the cardiology clinic.
+Patient portal: [REDACTED-URL]
 
-RGLZ361399511074164-5603x06503
-Health Plan Beneficiary: HPL-7190898
+OLIY42039583638942
+Health Plan Beneficiary: HPL-6152377

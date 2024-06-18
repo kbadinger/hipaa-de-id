@@ -77,6 +77,28 @@ class PhiDetector:
                 )
             )
 
-        # Sort by position
-        entities.sort(key=lambda e: e.start)
-        return entities
+        return self._resolve_overlaps(entities)
+
+    @staticmethod
+    def _resolve_overlaps(entities: list[PhiEntity]) -> list[PhiEntity]:
+        """Remove overlapping entities, keeping the highest-scoring one."""
+        if not entities:
+            return []
+
+        # Sort by score descending so we keep highest-scoring entities
+        by_score = sorted(entities, key=lambda e: e.score, reverse=True)
+        kept: list[PhiEntity] = []
+
+        for entity in by_score:
+            # Check if this entity overlaps with any already-kept entity
+            overlaps = False
+            for k in kept:
+                if entity.start < k.end and entity.end > k.start:
+                    overlaps = True
+                    break
+            if not overlaps:
+                kept.append(entity)
+
+        # Sort by position for output
+        kept.sort(key=lambda e: e.start)
+        return kept

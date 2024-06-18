@@ -16,7 +16,7 @@ def run_pipeline(
     mapping_path: Path,
     format_hint: str = "auto",
     mode: str = "pseudonymize",
-    score_threshold: float = 0.7,
+    score_threshold: float = 0.35,
     seed: int | None = None,
     date_shift_days: int = 0,
 ) -> dict:
