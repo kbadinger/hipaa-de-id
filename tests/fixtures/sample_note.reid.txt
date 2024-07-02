@@ -1,0 +1,40 @@
+PATIENT: John Michael Smith
+DOB: 03/15/1978
+MRN: MRN-4829371
+SSN: 123-45-6789
+DATE OF VISIT: 01/22/2024
+
+ATTENDING PHYSICIAN: Dr. Sarah Johnson, MD
+FACILITY: Memorial Hermann Hospital, 6411 Fannin St, Houston, TX 77030
+
+CHIEF COMPLAINT: Patient presents with chest pain and shortness of breath.
+
+HISTORY OF PRESENT ILLNESS:
+Mr. Smith is a approximately 2 hours male who presented to the emergency department on 01/22/2024 at approximately 2 hours. He reports substernal chest pain radiating to his left arm that began approximately 2 hours prior to arrival. He denies any previous cardiac history. His wife, Mary Smith, called 911 from their home at 1234 Oak Lane, Houston, TX 77001.
+
+Phone contact: (713) 555-0142
+Fax: (713) 555-0143
+Email: john.smith@email.com
+Insurance ID: BCBS-9876543210
+Driver's License: TX-DL-12345678
+
+VITALS:
+BP: 145/92 mmHg
+HR: 98 bpm
+Temp: 98.6°F
+SpO2: 96% on room air
+
+ASSESSMENT AND PLAN:
+1. Acute coronary syndrome - will obtain serial troponins, 12-lead ECG
+2. Start aspirin 325mg, heparin drip per protocol
+3. Cardiology consult requested - Dr. Robert Chen, MD
+4. Patient's emergency contact: Mary Smith at (713) 555-0199
+
+IP Address of submitting workstation: 192.168.1.105
+Medical Device Serial: SN-DEV-2024-88431
+
+Follow-up scheduled for 02/05/2024 at the cardiology clinic.
+Patient portal: https://myhealth.memorialhermann.org/patient/jsmith
+
+Account Number: 7743892156
+Health Plan Beneficiary: HPB-2024-445566
