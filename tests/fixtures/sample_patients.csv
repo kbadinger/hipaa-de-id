@@ -1,0 +1,4 @@
+patient_id,first_name,last_name,date_of_birth,ssn,phone,email,address,city,state,zip,mrn,diagnosis,insurance_id
+1001,John,Smith,03/15/1978,123-45-6789,(713) 555-0142,john.smith@email.com,1234 Oak Lane,Houston,TX,77001,MRN-4829371,Acute coronary syndrome,BCBS-9876543210
+1002,Sarah,Johnson,07/22/1985,234-56-7890,(713) 555-0200,sarah.j@hospital.org,5678 Elm Street,Dallas,TX,75201,MRN-5938274,Type 2 Diabetes,UHC-1234567890
+1003,Robert,Chen,11/03/1962,345-67-8901,(832) 555-0333,rchen@medical.net,9012 Pine Ave,Austin,TX,78701,MRN-6847291,Hypertension,AETNA-9988776655

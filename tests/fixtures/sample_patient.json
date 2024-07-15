@@ -1,0 +1,20 @@
+{
+  "patient": {
+    "first_name": "John",
+    "last_name": "Smith",
+    "date_of_birth": "03/15/1978",
+    "ssn": "123-45-6789",
+    "contact": {
+      "phone": "(713) 555-0142",
+      "email": "john.smith@email.com",
+      "address": "1234 Oak Lane, Houston, TX 77001"
+    },
+    "medical_record_number": "MRN-4829371",
+    "insurance_id": "BCBS-9876543210",
+    "notes": "Patient John Smith presented on 01/22/2024 with chest pain. His wife Mary Smith was present. Emergency contact: (713) 555-0199."
+  },
+  "provider": {
+    "physician_name": "Dr. Sarah Johnson",
+    "phone": "(713) 555-0300"
+  }
+}
