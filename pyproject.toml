@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-hl7 = ["python-hl7>=0.4"]
+hl7 = ["hl7>=0.4"]
 fhir = ["fhir.resources>=7.0"]
 all = ["hipaa-deid[hl7,fhir]"]
 dev = [
