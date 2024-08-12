@@ -22,8 +22,21 @@ def _detect_format(path: Path, hint: str) -> str:
         ".csv": "csv",
         ".json": "json",
         ".ndjson": "json",
+        ".hl7": "hl7",
     }
-    return format_map.get(ext, "text")
+    detected = format_map.get(ext, "text")
+
+    # For JSON files, check if it's FHIR by looking for resourceType
+    if detected == "json":
+        import json
+        try:
+            data = json.loads(path.read_text())
+            if isinstance(data, dict) and "resourceType" in data:
+                return "fhir"
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    return detected
 
 
 def _get_parser(fmt: str) -> BaseParser:
@@ -34,6 +47,12 @@ def _get_parser(fmt: str) -> BaseParser:
     elif fmt == "json":
         from deid.parsers.json_parser import JsonParser
         return JsonParser()
+    elif fmt == "fhir":
+        from deid.parsers.fhir import FhirParser
+        return FhirParser()
+    elif fmt == "hl7":
+        from deid.parsers.hl7 import Hl7Parser
+        return Hl7Parser()
     else:
         from deid.parsers.text import TextParser
         return TextParser()
