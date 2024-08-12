@@ -1,0 +1,8 @@
+MSH|^~\&|HOSPITAL|FACILITY|LAB|FACILITY|20240122143000||ADT^A01|MSG00001|P|2.3
+EVN|A01|20240122143000
+PID|1||MRN-4829371^^^HOSPITAL||Smith^John^Michael||19780315|M|||1234 Oak Lane^^Houston^TX^77001||^PRN^PH^^^713^5550142|^WPN^PH^^^713^5550300|||S|||123-45-6789
+NK1|1|Smith^Mary||5678 Elm St^^Houston^TX^77002|^PRN^PH^^^713^5550199
+PV1|1|I||R|||Johnson^Sarah^Dr|||MED||||1|||Chen^Robert^Dr
+IN1|1|BCBS-9876543210|BCBS|||||||||||||||Smith^John^Michael||1234 Oak Lane^^Houston^TX^77001
+OBX|1|ST|Observation||Patient presents with acute chest pain radiating to left arm. Wife Mary Smith called 911.||||||F
+NTE|1||Follow-up with Dr. Sarah Johnson at (713) 555-0300. Patient SSN: 123-45-6789.

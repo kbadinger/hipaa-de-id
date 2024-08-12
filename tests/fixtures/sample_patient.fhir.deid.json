@@ -1,0 +1,111 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "patient-001",
+        "identifier": [
+          {
+            "system": "http://hospital.example.org/mrn",
+            "value": "MRN-4829371"
+          },
+          {
+            "system": "http://hl7.org/fhir/sid/us-ssn",
+            "value": "123-45-6789"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Smith",
+            "given": [
+              "John",
+              "Michael"
+            ],
+            "text": "John Michael Smith"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "(713) 555-0142",
+            "use": "home"
+          },
+          {
+            "system": "email",
+            "value": "john.smith@email.com"
+          }
+        ],
+        "birthDate": "1977-06-07",
+        "address": [
+          {
+            "line": [
+              "1234 Oak Lane"
+            ],
+            "city": "Houston",
+            "state": "TX",
+            "postalCode": "77001",
+            "text": "1234 Oak Lane, Houston, TX 77001"
+          }
+        ],
+        "contact": [
+          {
+            "name": {
+              "family": "Smith",
+              "given": [
+                "Mary"
+              ],
+              "text": "Mary Smith"
+            },
+            "telecom": [
+              {
+                "system": "phone",
+                "value": "(713) 555-0199"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "practitioner-001",
+        "name": [
+          {
+            "family": "Johnson",
+            "given": [
+              "Sarah"
+            ],
+            "text": "Dr. Sarah Johnson"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "(713) 555-0300"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "http://hl7.org/fhir/sid/us-npi",
+            "value": "1234567890"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "report-001",
+        "status": "final",
+        "code": {
+          "text": "Cardiology Consult"
+        },
+        "conclusion": "Patient Gregory Bennett, a [REDACTED-DATE] male, presented on 04/16/2023 with acute chest pain. Wife Megan Jones reported onset at home at Lindamouth, FL. Contact: 356.901.0768x59784."
+      }
+    }
+  ]
+}

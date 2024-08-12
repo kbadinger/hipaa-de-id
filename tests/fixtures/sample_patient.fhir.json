@@ -1,0 +1,102 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "patient-001",
+        "identifier": [
+          {
+            "system": "http://hospital.example.org/mrn",
+            "value": "MRN-4829371"
+          },
+          {
+            "system": "http://hl7.org/fhir/sid/us-ssn",
+            "value": "123-45-6789"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Smith",
+            "given": ["John", "Michael"],
+            "text": "John Michael Smith"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "(713) 555-0142",
+            "use": "home"
+          },
+          {
+            "system": "email",
+            "value": "john.smith@email.com"
+          }
+        ],
+        "birthDate": "1978-03-15",
+        "address": [
+          {
+            "line": ["1234 Oak Lane"],
+            "city": "Houston",
+            "state": "TX",
+            "postalCode": "77001",
+            "text": "1234 Oak Lane, Houston, TX 77001"
+          }
+        ],
+        "contact": [
+          {
+            "name": {
+              "family": "Smith",
+              "given": ["Mary"],
+              "text": "Mary Smith"
+            },
+            "telecom": [
+              {
+                "system": "phone",
+                "value": "(713) 555-0199"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "practitioner-001",
+        "name": [
+          {
+            "family": "Johnson",
+            "given": ["Sarah"],
+            "text": "Dr. Sarah Johnson"
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "(713) 555-0300"
+          }
+        ],
+        "identifier": [
+          {
+            "system": "http://hl7.org/fhir/sid/us-npi",
+            "value": "1234567890"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "report-001",
+        "status": "final",
+        "code": {
+          "text": "Cardiology Consult"
+        },
+        "conclusion": "Patient John Smith, a 45-year-old male, presented on 01/22/2024 with acute chest pain. Wife Mary Smith reported onset at home at 1234 Oak Lane. Contact: (713) 555-0142."
+      }
+    }
+  ]
+}

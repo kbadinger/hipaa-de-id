@@ -14,6 +14,7 @@ class TextSegment:
     text: str
     source_key: str  # e.g., "row:3:col:patient_name" or "path:$.patient.name"
     metadata: dict = field(default_factory=dict)
+    known_phi_type: str | None = None  # If set, skip detection and transform directly
 
 
 class BaseParser(ABC):
