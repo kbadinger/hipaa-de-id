@@ -146,6 +146,8 @@ Same-entity consistency is preserved: `[REDACTED-PERSON-1]` refers to the same p
 | Free text | `.txt` | Full NER + regex scan of entire document |
 | CSV | `.csv` | Auto-detects PHI columns by header name, processes matching cells |
 | JSON | `.json` | Walks nested structure, processes values under PHI-relevant keys |
+| FHIR R4 | `.json` (auto-detected) | Schema-aware extraction from Patient, Practitioner, etc. resources |
+| HL7v2 | `.hl7` | Segment-aware extraction from PID, NK1, IN1, PV1, OBX, NTE fields |
 
 Format is auto-detected from file extension, or forced with `--format`:
 
@@ -164,6 +166,31 @@ Non-matching columns (like `diagnosis`, `procedure_code`) are left untouched.
 ### JSON Key Detection
 
 The JSON parser walks the full document tree and processes string values under keys matching PHI patterns. Free-text fields like `notes`, `narrative`, `description`, and `comment` get full NER scanning, so embedded PHI in clinical narratives is also caught.
+
+### FHIR R4
+
+FHIR JSON files are auto-detected by the presence of a `resourceType` field. The parser uses the FHIR R4 schema to know exactly which fields contain PHI:
+
+- **Patient**: name, telecom, birthDate, address, identifier (MRN, SSN), contact info
+- **Practitioner**: name, telecom, address, identifier (NPI)
+- **RelatedPerson**: name, telecom, address
+- **Organization/Location**: telecom, address
+- **DiagnosticReport/DocumentReference**: free-text fields scanned with full NER
+
+Structured fields are tagged with their PHI type (e.g., `name.*.family` is always `PERSON`) and transformed directly without relying on NER confidence scores. This eliminates false negatives on short values like a single surname.
+
+### HL7v2
+
+HL7v2 pipe-delimited messages are parsed segment by segment. Known PHI fields are mapped by position:
+
+- **PID**: patient name (5), DOB (7), address (11), phone (13/14), SSN (19)
+- **NK1**: next-of-kin name (2), address (4), phone (5/6)
+- **IN1**: insurance plan ID (2/3), insured name (16), address (19)
+- **PV1**: attending/referring/consulting doctor (7/8/9)
+- **OBX**: observation value (5) — scanned with full NER for embedded PHI
+- **NTE**: comment text (3) — scanned with full NER
+
+Component separators (`^`) are handled correctly — `Smith^John^Michael` is split into individual components for transformation and reassembled.
 
 ## HIPAA Safe Harbor Coverage
 
@@ -210,7 +237,9 @@ src/deid/
 │   ├── base.py               # Parser interface (TextSegment model)
 │   ├── text.py               # Free text parser
 │   ├── csv_parser.py         # CSV with column-aware detection
-│   └── json_parser.py        # JSON with nested key walking
+│   ├── json_parser.py        # JSON with nested key walking
+│   ├── fhir.py               # FHIR R4 Bundle/Resource parser
+│   └── hl7.py                # HL7v2 segment-aware parser
 ├── mapping/
 │   └── store.py              # SQLite + Fernet encryption for re-id
 ├── validator/
@@ -223,7 +252,7 @@ src/deid/
 
 ```
 Input file
-  → Format parser extracts text segments (per-cell for CSV, per-key for JSON)
+  → Format parser extracts text segments (per-cell for CSV, per-key for JSON/FHIR, per-field for HL7)
   → PHI detector runs NER + regex + custom recognizers on each segment
   → Overlap resolver keeps highest-confidence match when entities overlap
   → Transformer replaces PHI with fake data or redaction tokens
@@ -246,7 +275,7 @@ Input file
 - **False positives on clinical terms:** Low-confidence threshold (0.35) catches more PHI but occasionally flags non-PHI (e.g., "45-year-old" matched as a date, state abbreviations matched as locations). Err on the side of over-redaction.
 - **Facility names are preserved:** Hospital and clinic names aren't PHI per Safe Harbor, but combined with other context could be identifying. Consider manual review for sensitive cases.
 - **Date shifting vs. year preservation:** Safe Harbor allows keeping the year for dates. The current date shift changes the full date including year. For research datasets where year matters, use a fixed `--date-shift-days` value.
-- **FHIR and HL7v2 parsers not yet implemented.** Use `--format text` as a fallback for these formats.
+- **HL7v2 field positions are fixed.** Custom HL7 implementations with non-standard field positions may need the segment definitions updated in `parsers/hl7.py`.
 - **No streaming/large file support.** Files are loaded entirely into memory.
 
 ## Development

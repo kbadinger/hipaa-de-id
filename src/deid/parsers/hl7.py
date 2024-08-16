@@ -9,46 +9,46 @@ import hl7
 from deid.parsers.base import BaseParser, TextSegment
 
 # HL7v2 segments and field positions (1-indexed) known to contain PHI
-# Reference: HL7 v2.x specification
+# Each entry: field_index -> (label, phi_entity_type_or_None)
+# None means "run NER detection" (for free text fields)
 HL7_PHI_FIELDS = {
     "PID": {
-        3: "patient_id",           # Patient Identifier List
-        5: "patient_name",         # Patient Name
-        7: "date_of_birth",        # Date/Time of Birth
-        8: "sex",                  # (not PHI but often alongside)
-        11: "patient_address",     # Patient Address
-        13: "phone_home",         # Phone Number - Home
-        14: "phone_business",     # Phone Number - Business
-        19: "ssn",                # SSN
+        3: ("patient_id", None),
+        5: ("patient_name", "PERSON"),
+        7: ("date_of_birth", "DATE_TIME"),
+        11: ("patient_address", "LOCATION"),
+        13: ("phone_home", "PHONE_NUMBER"),
+        14: ("phone_business", "PHONE_NUMBER"),
+        19: ("ssn", "US_SSN"),
     },
     "NK1": {
-        2: "next_of_kin_name",    # Name
-        4: "nok_address",         # Address
-        5: "nok_phone",           # Phone Number
-        6: "nok_phone_business",  # Business Phone
+        2: ("next_of_kin_name", "PERSON"),
+        4: ("nok_address", "LOCATION"),
+        5: ("nok_phone", "PHONE_NUMBER"),
+        6: ("nok_phone_business", "PHONE_NUMBER"),
     },
     "IN1": {
-        2: "insurance_plan_id",   # Insurance Plan ID
-        3: "insurance_company_id", # Insurance Company ID
-        16: "insured_name",       # Name of Insured
-        19: "insured_address",    # Insured's Address
+        2: ("insurance_plan_id", "HEALTH_PLAN_ID"),
+        3: ("insurance_company_id", "HEALTH_PLAN_ID"),
+        16: ("insured_name", "PERSON"),
+        19: ("insured_address", "LOCATION"),
     },
     "GT1": {
-        3: "guarantor_name",      # Guarantor Name
-        5: "guarantor_address",   # Guarantor Address
-        6: "guarantor_phone_home", # Guarantor Ph Num - Home
-        7: "guarantor_phone_biz",  # Guarantor Ph Num - Business
+        3: ("guarantor_name", "PERSON"),
+        5: ("guarantor_address", "LOCATION"),
+        6: ("guarantor_phone_home", "PHONE_NUMBER"),
+        7: ("guarantor_phone_biz", "PHONE_NUMBER"),
     },
     "PV1": {
-        7: "attending_doctor",    # Attending Doctor
-        8: "referring_doctor",    # Referring Doctor
-        9: "consulting_doctor",   # Consulting Doctor
+        7: ("attending_doctor", "PERSON"),
+        8: ("referring_doctor", "PERSON"),
+        9: ("consulting_doctor", "PERSON"),
     },
     "OBX": {
-        5: "observation_value",   # Observation Value (may contain free text)
+        5: ("observation_value", None),   # free text — NER scan
     },
     "NTE": {
-        3: "comment",             # Comment (free text)
+        3: ("comment", None),             # free text — NER scan
     },
 }
 
@@ -72,7 +72,7 @@ class Hl7Parser(BaseParser):
 
             phi_fields = HL7_PHI_FIELDS[seg_id]
 
-            for field_idx, field_label in phi_fields.items():
+            for field_idx, (field_label, phi_type) in phi_fields.items():
                 if field_idx >= len(segment):
                     continue
 
@@ -95,6 +95,7 @@ class Hl7Parser(BaseParser):
                                 "component_index": comp_idx,
                                 "field_label": field_label,
                             },
+                            known_phi_type=phi_type,
                         ))
 
         return segments
@@ -135,6 +136,8 @@ class Hl7Parser(BaseParser):
                         modified = True
 
                 if modified:
-                    segment[field_idx] = ["^".join(components)]
+                    # Rebuild using hl7 containers for proper formatting
+                    repetition = hl7.Repetition("^", components)
+                    segment[field_idx] = hl7.Field("~", [repetition])
 
         return str(message)

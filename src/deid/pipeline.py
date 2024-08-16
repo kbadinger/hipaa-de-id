@@ -83,13 +83,26 @@ def run_pipeline(
     all_mappings = []
 
     for segment in segments:
-        entities = detector.detect(segment.text)
-        total_entities += len(entities)
+        if segment.known_phi_type is not None:
+            # Structured field with known PHI type — transform directly
+            replacement = transformer.transform_value(segment.known_phi_type, segment.text)
+            all_mappings.append({
+                "original": segment.text,
+                "replacement": replacement,
+                "entity_type": segment.known_phi_type,
+                "score": 1.0,
+            })
+            segment.text = replacement
+            total_entities += 1
+        else:
+            # Free text — run NER detection
+            entities = detector.detect(segment.text)
+            total_entities += len(entities)
 
-        if entities:
-            transformed_text, mappings = transformer.transform(segment.text, entities)
-            segment.text = transformed_text
-            all_mappings.extend(mappings)
+            if entities:
+                transformed_text, mappings = transformer.transform(segment.text, entities)
+                segment.text = transformed_text
+                all_mappings.extend(mappings)
 
     # Reconstruct output
     result_text = parser.reconstruct(input_path, segments)

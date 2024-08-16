@@ -34,3 +34,7 @@ class Transformer:
             })
 
         return result, mappings
+
+    def transform_value(self, entity_type: str, value: str) -> str:
+        """Transform a single known PHI value directly (no text positioning needed)."""
+        return self._strategy.transform(entity_type, value)
