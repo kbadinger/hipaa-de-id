@@ -1,0 +1,28 @@
+# HIPAA De-Identification Configuration
+# Place at config/deid.yaml or pass via --config flag
+
+# Detection settings
+score_threshold: 0.35  # Lower = more aggressive (fewer false negatives, more false positives)
+
+# Transformation settings
+mode: pseudonymize  # pseudonymize | redact
+date_shift_days: 0  # 0 = random per session, or set fixed offset
+seed: null  # Set for reproducible fake data (useful for testing)
+
+# CSV parser — additional columns to always scan for PHI
+# (built-in detection already covers: name, dob, ssn, phone, email, address, etc.)
+csv_extra_phi_columns: []
+#  - custom_patient_field
+#  - internal_id
+
+# Custom regex patterns for organization-specific identifiers
+# Each pattern needs: name, regex, entity_type, score
+custom_patterns: []
+#  - name: epic_mrn
+#    regex: '\bE\d{9}\b'
+#    entity_type: MEDICAL_RECORD_NUMBER
+#    score: 0.9
+#  - name: internal_account
+#    regex: '\bACCT-\d{6,10}\b'
+#    entity_type: ACCOUNT_NUMBER
+#    score: 0.85

@@ -1,4 +1,0 @@
-patient_id,first_name,last_name,date_of_birth,ssn,phone,email,address,city,state,zip,mrn,diagnosis,insurance_id
-1001,Wayne Morales,Anne Wilcox,08/12/1977,[REDACTED-DATE],834-508-4007,scott21@example.net,1234 Angela Miller,"Thompsonshire, WA","North Steven, WI",[REDACTED-DATE],MRN-8185605,Acute coronary syndrome,HPL-6112664
-[REDACTED-DATE],Eric Henderson,Alexis Oconnor,12/19/1984,217-40-4899,+1-826-354-0402x93904,morgandominique@example.com,"5678 Austinside, PR","Port Heather, ME","North Steven, WI",75201,MRN-6735142,Type 2 Diabetes,HPL-6226366
-[REDACTED-DATE],Ashley Taylor,Erika Thompson,04/02/1962,662-54-0050,884-935-7386,kristine04@example.net,9012 Pine Ave,Claudia James,"North Steven, WI",78701,MRN-5091108,Hypertension,HPL-9189608

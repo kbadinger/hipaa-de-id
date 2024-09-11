@@ -68,11 +68,12 @@ def run_pipeline(
     seed: int | None = None,
     date_shift_days: int = 0,
     encryption_key: bytes | None = None,
+    custom_patterns: list[dict] | None = None,
 ) -> dict:
     """Run the full de-identification pipeline on a file."""
     fmt = _detect_format(input_path, format_hint)
     parser = _get_parser(fmt)
-    detector = PhiDetector(score_threshold=score_threshold)
+    detector = PhiDetector(score_threshold=score_threshold, custom_patterns=custom_patterns)
     transformer = Transformer(mode=mode, seed=seed, date_shift_days=date_shift_days)
 
     # Parse input into segments

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from presidio_analyzer import AnalyzerEngine, RecognizerResult
+from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer, RecognizerResult
 
 from deid.detector.recognizers.healthcare import ALL_CUSTOM_RECOGNIZERS
 
@@ -47,7 +47,7 @@ class PhiEntity:
 class PhiDetector:
     """Detects PHI in text using Presidio with custom healthcare recognizers."""
 
-    def __init__(self, language: str = "en", score_threshold: float = 0.35):
+    def __init__(self, language: str = "en", score_threshold: float = 0.35, custom_patterns: list[dict] | None = None):
         self.language = language
         self.score_threshold = score_threshold
         self._analyzer = AnalyzerEngine()
@@ -55,6 +55,24 @@ class PhiDetector:
         # Register custom recognizers
         for recognizer_cls in ALL_CUSTOM_RECOGNIZERS:
             self._analyzer.registry.add_recognizer(recognizer_cls())
+
+        # Register config-driven custom patterns
+        if custom_patterns:
+            self._register_custom_patterns(custom_patterns)
+
+    def _register_custom_patterns(self, patterns: list[dict]):
+        """Register custom regex patterns from config."""
+        for p in patterns:
+            entity_type = p["entity_type"]
+            recognizer = PatternRecognizer(
+                supported_entity=entity_type,
+                patterns=[Pattern(p["name"], p["regex"], p.get("score", 0.8))],
+                supported_language=self.language,
+            )
+            self._analyzer.registry.add_recognizer(recognizer)
+            # Add entity type to detection list if new
+            if entity_type not in PRESIDIO_ENTITIES:
+                PRESIDIO_ENTITIES.append(entity_type)
 
     def detect(self, text: str) -> list[PhiEntity]:
         """Detect all PHI entities in text."""
