@@ -2,14 +2,20 @@
 
 A command-line tool for HIPAA Safe Harbor de-identification of healthcare data, designed to make PHI safe for use with LLMs.
 
-Takes clinical notes, patient CSVs, or JSON records containing protected health information (PHI), strips or replaces all 18 HIPAA Safe Harbor identifiers, and outputs clean data you can safely send to any LLM. Maintains an encrypted mapping database so you can re-identify LLM outputs when needed.
+Takes clinical notes, patient CSVs, JSON records, FHIR bundles, or HL7v2 messages containing protected health information (PHI), strips or replaces all 18 HIPAA Safe Harbor identifiers, and outputs clean data you can safely send to any LLM. Maintains an encrypted mapping database so you can re-identify LLM outputs when needed.
 
 ## Why This Exists
 
-If you work with healthcare data and want to use LLMs for analysis, summarization, or coding assistance, you can't send PHI to cloud APIs without violating HIPAA. This tool sits in front of your LLM workflow:
+If you work with healthcare data and want to use LLMs for analysis, summarization, or coding assistance, you can't send PHI to cloud APIs without violating HIPAA. This tool gives you two options:
 
+**Batch mode** — process files before sending to any LLM:
 ```
 Raw PHI data → deid process → Clean data → LLM → Results → deid reid → Re-identified results
+```
+
+**Proxy mode** — real-time interception, transparent to your app:
+```
+Your app → localhost:8080 (deid proxy) → strips PHI → LLM API → re-identifies → Your app
 ```
 
 ## Quick Start
@@ -17,12 +23,11 @@ Raw PHI data → deid process → Clean data → LLM → Results → deid reid �
 ### Install
 
 ```bash
-# Clone and install
 git clone <repo-url>
 cd hipaa-de-id
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -e ".[all]"
 
 # Download the NLP model (required, ~400MB)
 python -m spacy download en_core_web_lg
@@ -31,20 +36,110 @@ python -m spacy download en_core_web_lg
 ### Basic Usage
 
 ```bash
-# De-identify a clinical note (pseudonymize mode — replaces PHI with realistic fake data)
+# De-identify a clinical note (pseudonymize — replaces PHI with realistic fake data)
 deid process patient_note.txt
 
 # De-identify with redaction tokens instead
 deid process patient_note.txt --mode redact
 
-# Process a CSV of patient records
+# Process a CSV, JSON, FHIR bundle, or HL7 message
 deid process patients.csv
-
-# Process a JSON file
-deid process patient_record.json
+deid process patient.json
+deid process bundle.fhir.json
+deid process message.hl7
 
 # Specify output path
 deid process patient_note.txt -o clean_note.txt
+```
+
+### Batch Processing
+
+Process an entire directory of files at once:
+
+```bash
+# Process all supported files in a directory
+deid process ./patient_records/
+
+# Output to a specific directory
+deid process ./patient_records/ -o ./clean_records/
+```
+
+Output mirrors the input directory structure. Already de-identified files (`.deid.*`) are skipped automatically.
+
+### Piping (stdin/stdout)
+
+Pipe data directly through for scripting:
+
+```bash
+# Pipe through deid into an LLM
+cat clinical_note.txt | deid process - | llm "summarize this note"
+
+# Inline de-identification
+echo "Patient John Smith, SSN 123-45-6789" | deid process -
+# Output: Patient Ethan Durham, SSN 313-22-5044
+```
+
+### Confidence Report
+
+Review what PHI will be detected before processing:
+
+```bash
+deid report patient_note.txt
+```
+
+Output groups findings by confidence level:
+
+```
+=== PHI Confidence Report: patient_note.txt ===
+
+Format: text
+Total entities: 34
+Score threshold: 0.35
+
+--- Summary by Type ---
+  PERSON                              6
+  DATE_TIME                           7
+  EMAIL_ADDRESS                       1
+  US_SSN                              1
+  ...
+
+--- High Confidence (29) ---
+  [PERSON                   ] "John Michael Smith"  (score: 0.85, NER)
+  [US_SSN                   ] "123-45-6789"         (score: 0.85, NER)
+
+--- Medium Confidence (4) ---
+  [PHONE_NUMBER             ] "(713) 555-0142"      (score: 0.75, NER)
+
+--- Low Confidence (1) --- (review these)
+  [PHONE_NUMBER             ] "(713) 555-0199"      (score: 0.40, NER)
+```
+
+### LLM Proxy
+
+Run a de-identification proxy between your app and any LLM API:
+
+```bash
+# Start the proxy
+deid proxy --target https://api.openai.com --port 8180
+
+# Then point your OpenAI client at the proxy
+export OPENAI_BASE_URL=http://localhost:8180
+python my_app.py  # PHI is stripped transparently
+```
+
+The proxy:
+- Intercepts outgoing messages, strips PHI before they reach the LLM API
+- Re-identifies PHI in responses before returning them to your app
+- Supports both streaming (SSE) and non-streaming responses
+- Works with OpenAI-compatible and Anthropic API formats
+- Stores mappings in a separate proxy database
+
+```bash
+# With encryption
+deid proxy --target https://api.anthropic.com -k data/deid.key --port 8180
+
+# Verbose mode (logs each de-identification)
+deid proxy --target https://api.openai.com -v --port 8180
 ```
 
 ### Encrypted Mapping (Recommended)
@@ -96,13 +191,49 @@ deid audit -m data/mappings.db
 deid audit --audit-db data/audit.db
 ```
 
+## Configuration
+
+Settings can be configured via a YAML file. The tool auto-loads `config/deid.yaml` if present, or use `--config`:
+
+```bash
+deid process patient_note.txt --config my_config.yaml
+```
+
+Example `config/deid.yaml`:
+
+```yaml
+# Detection sensitivity (lower = more aggressive, fewer missed PHI)
+score_threshold: 0.35
+
+# Transform mode
+mode: pseudonymize  # or "redact"
+
+# Date shifting
+date_shift_days: 0  # 0 = random per session
+
+# Custom regex patterns for org-specific identifiers
+custom_patterns:
+  - name: epic_mrn
+    regex: '\bE\d{9}\b'
+    entity_type: MEDICAL_RECORD_NUMBER
+    score: 0.9
+  - name: internal_account
+    regex: '\bACCT-\d{6,10}\b'
+    entity_type: ACCOUNT_NUMBER
+    score: 0.85
+```
+
+Custom patterns are registered as additional Presidio recognizers alongside the built-in ones.
+
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `deid process <file>` | De-identify PHI from a file |
+| `deid process <file\|dir\|->` | De-identify PHI from a file, directory, or stdin |
+| `deid report <file>` | Confidence report — preview detected PHI before processing |
 | `deid validate <file>` | Scan a file for residual PHI |
 | `deid reid <file> -m <db>` | Re-identify using mapping database |
+| `deid proxy --target <url>` | Start real-time de-identification proxy for LLM APIs |
 | `deid keygen` | Generate Fernet encryption key |
 | `deid audit` | Show processing history |
 
@@ -149,7 +280,7 @@ Same-entity consistency is preserved: `[REDACTED-PERSON-1]` refers to the same p
 | FHIR R4 | `.json` (auto-detected) | Schema-aware extraction from Patient, Practitioner, etc. resources |
 | HL7v2 | `.hl7` | Segment-aware extraction from PID, NK1, IN1, PV1, OBX, NTE fields |
 
-Format is auto-detected from file extension, or forced with `--format`:
+Format is auto-detected from file extension (and content for FHIR), or forced with `--format`:
 
 ```bash
 deid process data.csv --format csv
@@ -223,11 +354,11 @@ Detection uses [Microsoft Presidio](https://github.com/microsoft/presidio) as th
 
 ```
 src/deid/
-├── cli.py                    # Click CLI (process, validate, reid, keygen, audit)
+├── cli.py                    # Click CLI (process, report, validate, reid, proxy, keygen, audit)
 ├── pipeline.py               # Orchestrator — ties everything together
 ├── config.py                 # Pydantic configuration model
 ├── detector/
-│   ├── engine.py             # Presidio wrapper + overlap resolution
+│   ├── engine.py             # Presidio wrapper + overlap resolution + custom patterns
 │   └── recognizers/
 │       └── healthcare.py     # 8 custom PHI recognizers
 ├── transformer/
@@ -240,6 +371,8 @@ src/deid/
 │   ├── json_parser.py        # JSON with nested key walking
 │   ├── fhir.py               # FHIR R4 Bundle/Resource parser
 │   └── hl7.py                # HL7v2 segment-aware parser
+├── proxy/
+│   └── server.py             # HTTP proxy with SSE streaming support
 ├── mapping/
 │   └── store.py              # SQLite + Fernet encryption for re-id
 ├── validator/
@@ -262,29 +395,43 @@ Input file
   → Output file written
 ```
 
+### Proxy Flow
+
+```
+Client request
+  → Proxy intercepts POST to /v1/chat/completions (or Anthropic equivalent)
+  → Request body parsed, message content de-identified
+  → Forwarded to real LLM API
+  → Response received (buffered or SSE streaming)
+  → Text content re-identified using mapping store
+  → Response returned to client with original PHI restored
+```
+
 ## Security Considerations
 
 - **Mapping database is the crown jewel.** It contains the link between de-identified and original data. Always use `--key-file` encryption and store the key separately from the mapping DB.
 - **The `.key` file and `data/` directory are in `.gitignore`** — they should never be committed.
 - **Key files are created with 0600 permissions** (owner read/write only).
 - **Audit log records SHA-256 hashes** of input and output files for tamper detection.
+- **Proxy mode**: API keys pass through to the target API and are never stored. The proxy only modifies message content, not auth headers.
 - **This tool implements Safe Harbor, not Expert Determination.** It's a technical control, not a complete compliance program. Consult your compliance team.
 
 ## Known Limitations
 
 - **False positives on clinical terms:** Low-confidence threshold (0.35) catches more PHI but occasionally flags non-PHI (e.g., "45-year-old" matched as a date, state abbreviations matched as locations). Err on the side of over-redaction.
 - **Facility names are preserved:** Hospital and clinic names aren't PHI per Safe Harbor, but combined with other context could be identifying. Consider manual review for sensitive cases.
-- **Date shifting vs. year preservation:** Safe Harbor allows keeping the year for dates. The current date shift changes the full date including year. For research datasets where year matters, use a fixed `--date-shift-days` value.
+- **Date shifting vs. year preservation:** Safe Harbor allows keeping the year for dates. The current date shift changes the full date including year. For research datasets where year matters, use a fixed `date_shift_days` in config.
 - **HL7v2 field positions are fixed.** Custom HL7 implementations with non-standard field positions may need the segment definitions updated in `parsers/hl7.py`.
-- **No streaming/large file support.** Files are loaded entirely into memory.
+- **Streaming re-identification is per-chunk:** In proxy streaming mode, each SSE chunk is re-identified independently. If a fake name spans two chunks (rare), it won't be re-identified until the full response is assembled.
+- **No large file streaming.** Batch files are loaded entirely into memory.
 
 ## Development
 
 ```bash
-# Install with dev dependencies
-pip install -e ".[dev]"
+# Install with all dependencies (FHIR, HL7, dev tools)
+pip install -e ".[all,dev]"
 
-# Run tests
+# Run tests (41 tests)
 pytest
 
 # Run with verbose output
