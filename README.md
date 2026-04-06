@@ -1,5 +1,7 @@
 # hipaa-deid
 
+> **Note:** This repository was originally hosted on AWS CodeCommit (Beanstalk) and has been migrated to GitHub.
+
 A command-line tool for HIPAA Safe Harbor de-identification of healthcare data, designed to make PHI safe for use with LLMs.
 
 Takes clinical notes, patient CSVs, JSON records, FHIR bundles, or HL7v2 messages containing protected health information (PHI), strips or replaces all 18 HIPAA Safe Harbor identifiers, and outputs clean data you can safely send to any LLM. Maintains an encrypted mapping database so you can re-identify LLM outputs when needed.
